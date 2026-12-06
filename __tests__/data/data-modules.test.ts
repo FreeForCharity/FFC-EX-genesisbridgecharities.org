@@ -9,24 +9,31 @@ import { results } from '@/data/results'
 // renders, so a malformed edit fails the suite instead of the live site.
 describe('data modules', () => {
   describe('testimonials', () => {
-    it('is a non-empty array', () => {
+    it('is an array', () => {
+      // May be empty, or all blanked: a charity with no testimonials of its own
+      // yet has none, and the section then self-hides.
       expect(Array.isArray(testimonials)).toBe(true)
-      expect(testimonials.length).toBeGreaterThan(0)
     })
-    it('every entry has a heading and text', () => {
+    it('every entry has both a heading and text, or is blanked entirely', () => {
+      // A half-filled entry (heading without text, or the reverse) is a
+      // malformed edit; the section would silently drop it.
       for (const t of testimonials) {
         expect(typeof t.heading).toBe('string')
-        expect(t.heading.length).toBeGreaterThan(0)
         expect(typeof t.text).toBe('string')
-        expect(t.text.length).toBeGreaterThan(0)
+        expect(t.heading.trim().length > 0).toBe(t.text.trim().length > 0)
+      }
+    })
+    it('supportingOrgOnly, when present, is a boolean', () => {
+      for (const t of testimonials) {
+        if (t.supportingOrgOnly !== undefined) expect(typeof t.supportingOrgOnly).toBe('boolean')
       }
     })
   })
 
   describe('team', () => {
-    it('is a non-empty array', () => {
+    it('is an array, non-empty unless the roster is pending', () => {
       expect(Array.isArray(team)).toBe(true)
-      expect(team.length).toBeGreaterThan(0)
+      if (!isPending('team')) expect(team.length).toBeGreaterThan(0)
     })
     it('every member has a name and role; LinkedIn, when present, is an https://linkedin.com URL', () => {
       // A roster the charity has not supplied yet (siteConfig.pending includes
@@ -62,10 +69,10 @@ describe('data modules', () => {
   })
 
   describe('results', () => {
-    it('has a heading and a non-empty stats array', () => {
+    // No stats is allowed (the section self-hides); a heading always is required.
+    it('has a heading and a stats array', () => {
       expect(results.heading).toBeTruthy()
       expect(Array.isArray(results.stats)).toBe(true)
-      expect(results.stats.length).toBeGreaterThan(0)
     })
     it('every stat has a value and a label', () => {
       for (const s of results.stats) {
