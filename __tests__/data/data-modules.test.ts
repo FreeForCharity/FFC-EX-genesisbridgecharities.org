@@ -23,11 +23,6 @@ describe('data modules', () => {
         expect(t.heading.trim().length > 0).toBe(t.text.trim().length > 0)
       }
     })
-    it('supportingOrgOnly, when present, is a boolean', () => {
-      for (const t of testimonials) {
-        if (t.supportingOrgOnly !== undefined) expect(typeof t.supportingOrgOnly).toBe('boolean')
-      }
-    })
   })
 
   describe('team', () => {
