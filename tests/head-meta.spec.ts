@@ -99,7 +99,9 @@ test.describe('static artifacts shipped to /out', () => {
     expect(body).toContain('<loc>')
   })
 
-  test('/.well-known/security.txt has the right Contact and a future Expires', async ({ request }) => {
+  test('/.well-known/security.txt has the right Contact and a future Expires', async ({
+    request,
+  }) => {
     const response = await request.get('/.well-known/security.txt')
     expect(response.status()).toBe(200)
     const body = await response.text()
