@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { siteConfig } from '../src/lib/site.config'
 
 /**
  * Pins the metadata contract that #257 / #259 promised: every page in the
@@ -98,11 +99,17 @@ test.describe('static artifacts shipped to /out', () => {
     expect(body).toContain('<loc>')
   })
 
-  test('/.well-known/security.txt has Contact and a future Expires', async ({ request }) => {
+  test('/.well-known/security.txt has the right Contact and a future Expires', async ({ request }) => {
     const response = await request.get('/.well-known/security.txt')
     expect(response.status()).toBe(200)
     const body = await response.text()
-    expect(body).toMatch(/^Contact:/im)
+    // No Contact line while the charity's email is pending: never list another
+    // organization's address.
+    if ((siteConfig.pending as readonly string[] | undefined)?.includes('email')) {
+      expect(body).not.toMatch(/^Contact:/im)
+    } else {
+      expect(body).toMatch(/^Contact:/im)
+    }
     const expiresMatch = body.match(/^Expires:\s*(.+)$/im)
     expect(expiresMatch).not.toBeNull()
     if (expiresMatch) {
